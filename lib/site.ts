@@ -3,8 +3,15 @@ export const SITE_TAGLINE =
   "Add, subtract, and count UK working days — bank-holiday aware.";
 
 // Set NEXT_PUBLIC_SITE_URL in the deploy environment once the domain is live.
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://workingdayscalculator.co.uk";
+// Accept "domain.co.uk" as well as "https://domain.co.uk" so a missing scheme
+// in an env var doesn't crash the build.
+function normalizeSiteUrl(raw: string | undefined): string {
+  const trimmed = raw?.trim().replace(/\/+$/, "");
+  if (!trimmed) return "https://workingdayscalculator.co.uk";
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+export const SITE_URL = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const NAV_LINKS = [
   { href: "/", label: "Calculator" },
