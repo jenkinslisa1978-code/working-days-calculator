@@ -52,10 +52,28 @@ export default function PrivacyPage() {
           Analytics
         </h2>
         <p>
-          We use a privacy-friendly analytics service to count visitor totals
-          and see which pages are most useful. The service does not use
-          cookies, does not collect personal data, and does not allow us to
-          identify individual visitors. We see aggregate numbers only.
+          We use <strong>Google Analytics 4</strong> to count visitor totals
+          and see which pages are most useful. Google Analytics sets cookies
+          that allow it to recognise return visits to the site, with IP
+          addresses anonymised before they reach Google.
+        </p>
+        <p>
+          We only enable Google Analytics cookies if you accept them via the
+          consent prompt shown the first time you visit the site. If you
+          decline, no analytics cookies are set on your device. You can change
+          your decision at any time by clearing your browser&rsquo;s storage
+          for this site (the prompt will reappear on your next visit).
+        </p>
+        <p>
+          Google&rsquo;s use of data is described in its{" "}
+          <a
+            href="https://policies.google.com/privacy"
+            className="text-blue-700 underline underline-offset-2 hover:text-blue-800"
+            rel="external noopener"
+          >
+            privacy policy
+          </a>
+          .
         </p>
 
         <h2 className="mt-6 text-2xl font-semibold tracking-tight text-slate-900">
