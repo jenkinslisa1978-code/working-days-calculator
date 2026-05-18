@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SISTER_SITE } from "@/lib/site";
 
 export default function Footer() {
   const year = new Date().getUTCFullYear();
@@ -103,6 +103,21 @@ export default function Footer() {
               </li>
             </ul>
           </div>
+        </div>
+        <div className="mt-8 rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-sm">
+          <p className="font-medium text-slate-900">Related tool</p>
+          <p className="mt-1 text-slate-700">
+            Calculating holiday entitlement or pay?{" "}
+            <a
+              href={SISTER_SITE.url}
+              className="text-blue-700 underline underline-offset-2 hover:text-blue-800"
+              rel="external"
+            >
+              {SISTER_SITE.name} ↗
+            </a>{" "}
+            — our sister site covers the Working Time Regulations 2024, the
+            12.07% accrual rule, and pay calculations for every worker type.
+          </p>
         </div>
         <p className="mt-8 border-t border-slate-200 pt-6 text-xs text-slate-500">
           © {year} {SITE_NAME}. Bank holiday data sourced from gov.uk. This site

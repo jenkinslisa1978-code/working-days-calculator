@@ -106,6 +106,19 @@ export default function Home() {
             title="Business days calculator"
             body="The same calculator, framed for contracts and payment terms."
           />
+          <a
+            href="https://holidaypaycalculator.co.uk"
+            rel="external"
+            className="group rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 transition hover:border-emerald-300 hover:shadow-sm"
+          >
+            <h3 className="text-base font-semibold text-slate-900 group-hover:text-emerald-700">
+              Holiday pay calculator ↗
+            </h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Sister site for UK holiday entitlement and pay under the 2024
+              regulations.
+            </p>
+          </a>
         </div>
       </section>
 

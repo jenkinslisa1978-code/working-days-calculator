@@ -13,6 +13,14 @@ function normalizeSiteUrl(raw: string | undefined): string {
 
 export const SITE_URL = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
+/** Sister site in the portfolio — used for cross-linking. */
+export const SISTER_SITE = {
+  name: "UK Holiday Pay Calculator",
+  url: "https://holidaypaycalculator.co.uk",
+  description:
+    "Holiday entitlement and pay under the Working Time Regulations — covers full-time, part-time, zero-hours, and term-time workers.",
+};
+
 export const NAV_LINKS = [
   { href: "/", label: "Calculator" },
   { href: "/days-between-dates", label: "Days between dates" },
