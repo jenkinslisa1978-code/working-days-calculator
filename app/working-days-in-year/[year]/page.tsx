@@ -11,10 +11,12 @@ import {
   type Region,
 } from "@/lib/bankHolidays";
 import {
+  parseISO,
   workingDaysInMonth,
   workingDaysInYear,
 } from "@/lib/workingDays";
 import { MONTH_SLUGS, monthName } from "@/lib/format";
+import { getYearInsights } from "@/lib/yearContent";
 import { SITE_URL } from "@/lib/site";
 
 interface Props {
@@ -47,6 +49,11 @@ export default async function YearPage({ params }: Props) {
   }));
 
   const ewTotal = regionTotals.find((r) => r.region === "england-and-wales")!.total;
+
+  const insights = getYearInsights(y);
+  const gfQuarter = insights.easter
+    ? Math.floor(parseISO(insights.easter.goodFriday).getUTCMonth() / 3) + 1
+    : null;
 
   const months = Array.from({ length: 12 }, (_, i) => {
     const month = i + 1;
@@ -118,6 +125,116 @@ export default async function YearPage({ params }: Props) {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+          The {year} working calendar in detail
+        </h2>
+        <div className="mt-4 space-y-3 text-slate-700">
+          <p>
+            England &amp; Wales has{" "}
+            <span className="font-semibold text-slate-900">{ewTotal}</span>{" "}
+            working days in {year}, set against {insights.totalHolidays} bank
+            holidays across the year.
+            {insights.diffVsPrev !== null && insights.prevTotal !== null && (
+              <>
+                {" "}
+                {insights.diffVsPrev === 0
+                  ? `That is the same as ${insights.prevYear} (${insights.prevTotal}).`
+                  : `That is ${Math.abs(insights.diffVsPrev)} ${
+                      insights.diffVsPrev > 0 ? "more" : "fewer"
+                    } than ${insights.prevYear}, which had ${insights.prevTotal}. The change comes from where the fixed-date holidays — New Year, Christmas, and Boxing Day — fall across the week, and whether any need a substitute day.`}
+              </>
+            )}
+          </p>
+
+          {insights.easter && (
+            <p>
+              Easter falls {insights.easter.timing} in {year}: Good Friday is{" "}
+              {insights.easter.goodFridayLong}. Good Friday and Easter Monday are
+              both bank holidays in England &amp; Wales, so they remove two
+              working days from {gfQuarter === 1 ? "the first quarter" : "the second quarter"}.
+              {insights.easter.timing === "early"
+                ? " An early Easter means the spring stretch from Easter to the late-May bank holiday is unusually long and unbroken."
+                : insights.easter.timing === "late"
+                  ? " A late Easter bunches the Easter and Early May holidays close together, compressing late April and early May."
+                  : " A mid-window Easter spaces the spring holidays fairly evenly."}
+            </p>
+          )}
+
+          {insights.longWeekends.length > 0 ? (
+            <p>
+              {year} has{" "}
+              <span className="font-semibold text-slate-900">
+                {insights.longWeekends.length}
+              </span>{" "}
+              bank holiday{insights.longWeekends.length === 1 ? "" : "s"} landing
+              on a Monday or Friday in England &amp; Wales, each creating a
+              three-day weekend:{" "}
+              {insights.longWeekends
+                .map((lw) => `${lw.title} (${lw.dayName} ${lw.dateLabel})`)
+                .join(", ")}
+              . These are the dates to watch when a short deadline could quietly
+              absorb a long weekend.
+            </p>
+          ) : (
+            <p>
+              No movable bank holiday lands neatly on a Monday or Friday to make
+              an obvious long weekend in {year} — but the fixed Monday holidays
+              (Early May, Spring, and Summer) still give three-day weekends as
+              usual.
+            </p>
+          )}
+
+          {insights.substitutes.length > 0 && (
+            <p>
+              Because some holidays fall at a weekend, {year} carries{" "}
+              {insights.substitutes.length} substitute day
+              {insights.substitutes.length === 1 ? "" : "s"}:{" "}
+              {insights.substitutes
+                .map((s) => `${s.title} is observed on ${s.dateLabel}`)
+                .join("; ")}
+              . The substitute day, not the original date, is the one that counts
+              as the bank holiday for pay and contract purposes.
+            </p>
+          )}
+        </div>
+
+        <h3 className="mt-8 text-xl font-semibold tracking-tight text-slate-900">
+          Quarter by quarter
+        </h3>
+        <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+          <table className="min-w-full divide-y divide-slate-200 bg-white text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th scope="col" className="px-4 py-3 text-left">Quarter</th>
+                <th scope="col" className="px-4 py-3 text-left">Months</th>
+                <th scope="col" className="px-4 py-3 text-right">Working days (E&amp;W)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {insights.quarters.map((q) => (
+                <tr key={q.label} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 font-medium text-slate-900">{q.label}</td>
+                  <td className="px-4 py-3 text-slate-700">{q.months}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-slate-700">
+                    {q.workingDays}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm text-slate-600">
+          The lightest quarter for working days is {insights.shortestQuarter.label}{" "}
+          ({insights.shortestQuarter.months}, {insights.shortestQuarter.workingDays}{" "}
+          working days), where the bank holidays cluster; the fullest is{" "}
+          {insights.longestQuarter.label} ({insights.longestQuarter.months},{" "}
+          {insights.longestQuarter.workingDays} working days). Capacity planning,
+          billing targets, and delivery forecasts are more realistic when they
+          reflect this uneven spread rather than assuming a flat quarter.
+        </p>
       </section>
 
       <section className="mx-auto max-w-3xl px-4 py-2 sm:px-6">

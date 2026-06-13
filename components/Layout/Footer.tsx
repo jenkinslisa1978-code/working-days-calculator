@@ -6,7 +6,7 @@ export default function Footer() {
   return (
     <footer className="mt-16 border-t border-slate-200 bg-slate-50">
       <div className="mx-auto max-w-5xl px-4 py-10 text-sm text-slate-600 sm:px-6">
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-5">
           <div>
             <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-900">
               Calculators
@@ -77,6 +77,37 @@ export default function Footer() {
                   className="hover:text-blue-700"
                 >
                   Northern Ireland
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-900">
+              Guides
+            </h2>
+            <ul className="space-y-2">
+              <li>
+                <Link
+                  href="/guides/uk-bank-holidays-explained"
+                  className="hover:text-blue-700"
+                >
+                  Bank holidays explained
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guides/calculating-business-days-for-contracts"
+                  className="hover:text-blue-700"
+                >
+                  Business days for contracts
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guides/how-to-handle-bank-holidays-in-payroll"
+                  className="hover:text-blue-700"
+                >
+                  Bank holidays in payroll
                 </Link>
               </li>
             </ul>

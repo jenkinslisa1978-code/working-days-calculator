@@ -2,8 +2,64 @@ import type { Metadata } from "next";
 import AddSubtractCalculator from "@/components/Calculator/AddSubtractCalculator";
 import AdSlot from "@/components/Layout/AdSlot";
 import FAQ from "@/components/FAQ";
+import WorkedExamples from "@/components/Content/WorkedExamples";
+import UseCases from "@/components/Content/UseCases";
 import { ADD_WORKING_DAYS_FAQS } from "@/lib/faqs";
+import { addWorkingDays, parseISO } from "@/lib/workingDays";
+import { formatLong } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+const EW = { region: "england-and-wales" as const };
+const SCOT = { region: "scotland" as const };
+
+const EXAMPLES = [
+  {
+    title: "Probation review at 20 working days",
+    scenario:
+      "A new starter joins on Monday 6 July 2026 and HR sets a first review 20 working days in.",
+    question: "When does the review fall?",
+    answer: formatLong(addWorkingDays(parseISO("2026-07-06"), 20, EW)),
+    working:
+      "Twenty working days is four working weeks once weekends are removed. No bank holidays fall in this stretch in England & Wales, so it lands cleanly four weeks on.",
+  },
+  {
+    title: "Same window, Scottish calendar",
+    scenario:
+      "The same 20-working-day count, but for a Glasgow office starting Monday 27 July 2026 — the Scottish Summer bank holiday (3 August) sits inside the window.",
+    question: "When does the review fall?",
+    answer: formatLong(addWorkingDays(parseISO("2026-07-27"), 20, SCOT)),
+    working:
+      "Switching to Scotland adds the early-August Summer holiday, which England & Wales does not observe until the end of the month — so the deadline shifts a day later than the English calendar would give.",
+  },
+  {
+    title: "Subtract to find a notice start date",
+    scenario:
+      "A contractual step must complete by Friday 18 December 2026 and needs 7 working days' notice.",
+    question: "What is the last day to serve notice?",
+    answer: formatLong(addWorkingDays(parseISO("2026-12-18"), -7, EW)),
+    working:
+      "Counting back 7 working days steps over the intervening weekends to give the latest date notice can be served and still leave a full seven working days.",
+  },
+];
+
+const USE_CASES = [
+  {
+    heading: "HR & employment",
+    body: "Probation reviews, notice periods, and return-to-work dates are routinely set in working days so a weekend never silently shortens or extends them. Adding working days from a start date gives a defensible, consistent deadline for both employee and employer.",
+  },
+  {
+    heading: "Legal practice",
+    body: "Service of documents and responses to directions are usually counted in clear working days from the triggering event. Counting forward from the date of service — with the start day excluded — matches the way most rules and orders are drafted.",
+  },
+  {
+    heading: "Payroll",
+    body: "Cut-off-to-payment timetables, BACS lead times, and corrections to a pay run are easier to track in working days. Adding the bank's standard processing days to a submission date shows the true date funds will reach employees.",
+  },
+  {
+    heading: "Project management",
+    body: "Task durations on a programme are normally quoted in working days. Adding them to a start date — and subtracting to find the latest safe start — keeps a plan honest about the Easter, May, and Christmas clusters that compress delivery windows.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Add Working Days to a Date — UK Calculator",
@@ -70,6 +126,17 @@ export default function AddWorkingDaysPage() {
             holiday).
           </p>
         </div>
+      </section>
+
+      <WorkedExamples
+        items={EXAMPLES}
+        intro="Each answer below is produced by the calculator above — change the region and watch the Scottish example move."
+      />
+
+      <UseCases items={USE_CASES} />
+
+      <section className="mx-auto max-w-3xl px-4 sm:px-6">
+        <AdSlot />
       </section>
 
       <section className="mx-auto max-w-3xl px-4 pb-12 sm:px-6">

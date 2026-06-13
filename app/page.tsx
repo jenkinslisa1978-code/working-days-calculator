@@ -3,8 +3,45 @@ import Link from "next/link";
 import AddSubtractCalculator from "@/components/Calculator/AddSubtractCalculator";
 import AdSlot from "@/components/Layout/AdSlot";
 import FAQ from "@/components/FAQ";
+import WorkedExamples from "@/components/Content/WorkedExamples";
 import { HOMEPAGE_FAQS } from "@/lib/faqs";
+import { addWorkingDays, parseISO } from "@/lib/workingDays";
+import { formatLong } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+const EW = { region: "england-and-wales" as const };
+
+// Examples are computed with the same engine that runs the calculator, so the
+// printed answers cannot drift away from the tool's actual output.
+const HOMEPAGE_EXAMPLES = [
+  {
+    title: "Add 10 working days to a start date",
+    scenario:
+      "A task is handed over on Monday 16 March 2026 and the brief allows 10 working days to deliver.",
+    question: "What is the delivery deadline?",
+    answer: formatLong(addWorkingDays(parseISO("2026-03-16"), 10, EW)),
+    working:
+      "Counting starts the day after handover and skips the two weekends in the span. No bank holidays fall in this window, so 10 working days lands two clear weeks later.",
+  },
+  {
+    title: "Count across the Easter cluster",
+    scenario:
+      "A request arrives on Tuesday 31 March 2026, with a 5-working-day turnaround. Good Friday (3 April) and Easter Monday (6 April) sit in the way.",
+    question: "When is it due?",
+    answer: formatLong(addWorkingDays(parseISO("2026-03-31"), 5, EW)),
+    working:
+      "Both Easter bank holidays are skipped along with the weekend, pushing the deadline noticeably further out than five calendar days would suggest.",
+  },
+  {
+    title: "Work backwards from a fixed deadline",
+    scenario:
+      "A report must be filed by Friday 29 May 2026 and needs 8 working days of lead time.",
+    question: "What is the latest day to start?",
+    answer: formatLong(addWorkingDays(parseISO("2026-05-29"), -8, EW)),
+    working:
+      "Subtracting 8 working days steps back over the weekends and the Spring bank holiday (25 May) to show the last safe start date.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Working Days Calculator UK | Add or Subtract Business Days",
@@ -80,6 +117,11 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      <WorkedExamples
+        items={HOMEPAGE_EXAMPLES}
+        intro="Three quick scenarios showing how the calculator handles weekends and bank holidays. Try them in the tool above."
+      />
 
       <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-900">

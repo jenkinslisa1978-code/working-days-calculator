@@ -2,8 +2,63 @@ import type { Metadata } from "next";
 import AddSubtractCalculator from "@/components/Calculator/AddSubtractCalculator";
 import AdSlot from "@/components/Layout/AdSlot";
 import FAQ from "@/components/FAQ";
+import WorkedExamples from "@/components/Content/WorkedExamples";
+import UseCases from "@/components/Content/UseCases";
 import { BUSINESS_DAYS_FAQS } from "@/lib/faqs";
+import { addWorkingDays, parseISO } from "@/lib/workingDays";
+import { formatLong } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+const EW = { region: "england-and-wales" as const };
+
+const EXAMPLES = [
+  {
+    title: "Net 30 business days on an invoice",
+    scenario:
+      "An invoice is dated Friday 1 May 2026 with payment terms of 30 business days.",
+    question: "By when must it be paid?",
+    answer: formatLong(addWorkingDays(parseISO("2026-05-01"), 30, EW)),
+    working:
+      "Thirty business days runs to roughly six calendar weeks. The Early May (4 May) and Spring (25 May) bank holidays both fall inside the window in England & Wales, pushing the due date later than a plain six-week count.",
+  },
+  {
+    title: "A 10-business-day cure period",
+    scenario:
+      "A notice of breach is served on Wednesday 18 November 2026, giving 10 business days to remedy.",
+    question: "When does the cure period expire?",
+    answer: formatLong(addWorkingDays(parseISO("2026-11-18"), 10, EW)),
+    working:
+      "Counting begins the next business day and skips two weekends. No bank holidays fall in late November, so the deadline lands two clear working weeks out.",
+  },
+  {
+    title: "A deadline that runs into Christmas",
+    scenario:
+      "A 5-business-day task is triggered on Monday 21 December 2026, in the week containing Christmas Day and the Boxing Day substitute (28 December).",
+    question: "When is it due?",
+    answer: formatLong(addWorkingDays(parseISO("2026-12-21"), 5, EW)),
+    working:
+      "The festive bank holidays and the weekend strip out most of the late-December calendar, so a five-business-day task tips well into January — a common trap for cure periods and payment runs.",
+  },
+];
+
+const USE_CASES = [
+  {
+    heading: "HR & employment",
+    body: "Settlement-agreement consideration periods, grievance and appeal timetables, and SLA targets for HR shared-service desks are commonly fixed in business days. Using the right regional calendar keeps a UK-wide workforce on a consistent footing.",
+  },
+  {
+    heading: "Legal & commercial",
+    body: "Long-stop dates, conditions-precedent deadlines, and notice and cure periods in commercial contracts almost always run in business days as defined by the agreement. Match the region to the governing law before you count.",
+  },
+  {
+    heading: "Finance & accounts payable",
+    body: "Net 30 business-day terms, BACS three-day clearing, and CHAPS same-day settlement all depend on which days the banks are open. Projecting a payment date in business days prevents chasing an invoice that is not yet overdue.",
+  },
+  {
+    heading: "Project management",
+    body: "Procurement lead times, milestone gaps, and float on a critical path are clearer in business days. Subtracting business days from a go-live date reveals the latest a dependency can land without slipping the launch.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Business Days Calculator UK | Net 30 & Contract Deadlines",
@@ -100,6 +155,13 @@ export default function BusinessDaysPage() {
           </li>
         </ul>
       </section>
+
+      <WorkedExamples
+        items={EXAMPLES}
+        intro="Worked through with the calculator above, using the England & Wales calendar. Switch region to see how a Scottish- or Northern Ireland-governed contract differs."
+      />
+
+      <UseCases items={USE_CASES} />
 
       <section className="mx-auto max-w-3xl px-4 sm:px-6">
         <AdSlot />

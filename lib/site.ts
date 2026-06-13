@@ -26,4 +26,5 @@ export const NAV_LINKS = [
   { href: "/days-between-dates", label: "Days between dates" },
   { href: "/working-days-in-year/2026", label: "Working days in 2026" },
   { href: "/bank-holidays/2026", label: "UK bank holidays" },
+  { href: "/guides", label: "Guides" },
 ];

@@ -52,6 +52,63 @@ export default function NIPage() {
         </ul>
       </section>
 
+      <section className="mx-auto max-w-3xl px-4 py-2 sm:px-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+          The two extra holidays
+        </h2>
+        <div className="mt-3 space-y-3 text-slate-700">
+          <p>
+            St Patrick&rsquo;s Day on 17 March marks the patron saint of Ireland
+            and is observed across Northern Ireland. The Battle of the Boyne, also
+            known as Orangemen&rsquo;s Day, falls on 12 July and commemorates the
+            1690 battle; it is a significant date in the Northern Ireland calendar
+            and is marked by parades. Both are bank holidays in Northern Ireland
+            only — neither is observed in England &amp; Wales or Scotland.
+          </p>
+          <p>
+            Like the fixed-date holidays elsewhere, these two get a substitute day
+            when they fall at a weekend. If 17 March or 12 July lands on a Saturday
+            or Sunday, the bank holiday moves to the following Monday, and it is
+            that substitute date that counts for pay and deadlines.
+          </p>
+          <p>
+            Because Northern Ireland keeps the entire England &amp; Wales list —
+            including Easter Monday, which Scotland drops — and then adds these
+            two, it has the longest bank holiday calendar of the three UK regions,
+            and correspondingly the fewest working days in a typical year.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 py-2 sm:px-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+          What this means in practice
+        </h2>
+        <div className="mt-3 space-y-3 text-slate-700">
+          <p>
+            A contract governed by Northern Ireland law should be counted on the
+            Northern Ireland calendar, and cross-border arrangements with the
+            Republic of Ireland need particular care, since the two jurisdictions
+            share some dates but not all. For payroll, the March and July dates
+            sit outside the clusters that most UK-wide systems are tuned to, so
+            they are easy to overlook when planning BACS submissions and pay runs
+            for Northern Ireland staff.
+          </p>
+          <p>
+            For the full picture, see our guides on{" "}
+            <Link href="/guides/uk-bank-holidays-explained" className="text-blue-700 underline underline-offset-2 hover:text-blue-800">
+              UK bank holidays
+            </Link>{" "}
+            and{" "}
+            <Link href="/guides/how-to-handle-bank-holidays-in-payroll" className="text-blue-700 underline underline-offset-2 hover:text-blue-800">
+              bank holidays in payroll
+            </Link>
+            . To count working days on the Northern Ireland calendar, choose it in
+            the calculator below.
+          </p>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-3xl px-4 sm:px-6">
         <AdSlot />
       </section>

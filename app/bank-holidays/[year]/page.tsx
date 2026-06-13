@@ -126,6 +126,48 @@ export default async function BankHolidaysYearPage({ params }: Props) {
         <p className="mt-3 text-slate-700">{longWeekendCopy(y, byRegion)}</p>
       </section>
 
+      <section className="mx-auto max-w-4xl px-4 py-2 sm:px-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+          How these dates affect working days and pay
+        </h2>
+        <div className="mt-3 space-y-3 text-slate-700">
+          <p>
+            Every bank holiday above that falls on a weekday removes a working
+            day from the year for the region that observes it. That is why the
+            three regions can have different working-day totals for {year}, and
+            why a deadline counted in working days has to use the right regional
+            calendar. Bank holidays are not, in themselves, a right to paid time
+            off — whether staff get the day depends on their contract — but they
+            do pause BACS and CHAPS payment processing, so pay runs and supplier
+            payments scheduled around them need to be brought forward.
+          </p>
+          <p>
+            To see the working-day count for {year} in full, visit the{" "}
+            <Link
+              href={`/working-days-in-year/${y}`}
+              className="text-blue-700 underline underline-offset-2 hover:text-blue-800"
+            >
+              {year} working days breakdown
+            </Link>
+            . For the background to the rules, read{" "}
+            <Link
+              href="/guides/uk-bank-holidays-explained"
+              className="text-blue-700 underline underline-offset-2 hover:text-blue-800"
+            >
+              UK bank holidays explained
+            </Link>
+            , or see{" "}
+            <Link
+              href="/guides/how-to-handle-bank-holidays-in-payroll"
+              className="text-blue-700 underline underline-offset-2 hover:text-blue-800"
+            >
+              how to handle bank holidays in payroll
+            </Link>{" "}
+            for the payroll detail.
+          </p>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
           Quick working-day calculator

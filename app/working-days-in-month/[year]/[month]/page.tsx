@@ -10,7 +10,25 @@ import {
 } from "@/lib/bankHolidays";
 import { workingDaysInMonth } from "@/lib/workingDays";
 import { MONTH_SLUGS, monthFromSlug, monthName } from "@/lib/format";
+import { getMonthInsights } from "@/lib/monthContent";
+import FAQ from "@/components/FAQ";
 import { SITE_URL } from "@/lib/site";
+
+const ORDINALS = [
+  "",
+  "fewest",
+  "second-fewest",
+  "third-fewest",
+  "fourth-fewest",
+  "fifth-fewest",
+  "sixth-fewest",
+  "sixth-most",
+  "fifth-most",
+  "fourth-most",
+  "third-most",
+  "second-most",
+  "most",
+];
 
 interface Props {
   params: Promise<{ year: string; month: string }>;
@@ -55,6 +73,7 @@ export default async function MonthPage({ params }: Props) {
   }));
 
   const ewWd = regionData.find((r) => r.region === "england-and-wales")!.wd;
+  const insights = getMonthInsights(y, m);
 
   const APP_LD = {
     "@context": "https://schema.org",
@@ -111,18 +130,98 @@ export default async function MonthPage({ params }: Props) {
 
       <section className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-          How it&rsquo;s calculated
+          {monthName(m)} {y} at a glance
         </h2>
         <div className="mt-3 space-y-3 text-slate-700">
           <p>
-            We count every weekday in {monthName(m)} {y} and subtract weekends
-            and any UK bank holidays for the selected region. For{" "}
-            {monthName(m)} {y} that gives the totals above.
+            {monthName(m)} {y} has {insights.totalDays} calendar days, of which{" "}
+            {insights.weekendDays} fall at the weekend. It opens on a{" "}
+            {insights.firstWeekday} and closes on a {insights.lastWeekday}, and
+            contains {insights.mondays} Mondays — useful to know if your payroll
+            or reporting cut-off lands on a particular weekday.
+          </p>
+
+          {insights.holidays.length > 0 ? (
+            <p>
+              There {insights.holidays.length === 1 ? "is" : "are"}{" "}
+              {insights.holidays.length} bank holiday
+              {insights.holidays.length === 1 ? "" : "s"} in England &amp; Wales
+              this month:{" "}
+              {insights.holidays
+                .map((h) => `${h.title} on ${h.dayName} ${h.dateLabel}`)
+                .join(", ")}
+              . {ewWd} working days remain once {insights.holidays.length === 1 ? "it is" : "these are"} removed
+              along with the weekends.
+            </p>
+          ) : (
+            <p>
+              There are no bank holidays in {monthName(m)} {y} in England &amp;
+              Wales, so the {ewWd} working days are simply every weekday in the
+              month. Scotland or Northern Ireland may still differ — check the
+              cards above.
+            </p>
+          )}
+
+          {insights.prevYearWorkingDays !== null && insights.vsPrevYear !== "unknown" && (
+            <p>
+              {insights.vsPrevYear === "the same" ? (
+                <>
+                  {monthName(m)} {y} has the same number of working days as{" "}
+                  {monthName(m)} {y - 1} ({insights.prevYearWorkingDays}).
+                </>
+              ) : (
+                <>
+                  That is {Math.abs(ewWd - insights.prevYearWorkingDays)}{" "}
+                  {insights.vsPrevYear} working day
+                  {Math.abs(ewWd - insights.prevYearWorkingDays) === 1 ? "" : "s"}{" "}
+                  than {monthName(m)} {y - 1}, which had{" "}
+                  {insights.prevYearWorkingDays}. The shift is down to which
+                  weekday the month starts on and whether a movable holiday like
+                  Easter lands inside it.
+                </>
+              )}
+            </p>
+          )}
+          <p>
+            Across the year, {monthName(m)} has the {ORDINALS[insights.rankFewest]}{" "}
+            working days of any month in {y} in England &amp; Wales
+            {insights.isJointFewest
+              ? " — it is one of the lightest months, so build in extra slack for anything time-critical."
+              : insights.isJointMost
+                ? " — it is one of the fullest months, giving the most capacity before leave is booked."
+                : "."}{" "}
+            {insights.regionTotals[0].workingDays === insights.regionTotals[1].workingDays &&
+            insights.regionTotals[0].workingDays === insights.regionTotals[2].workingDays
+              ? `All three UK regions share the same total of ${insights.regionTotals[0].workingDays} working days this month.`
+              : `The regions differ this month: ${insights.regionTotals
+                  .map((r) => `${r.label} ${r.workingDays}`)
+                  .join(", ")}.`}
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 py-2 sm:px-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Planning around {monthName(m)} {y}
+        </h2>
+        <div className="mt-3 space-y-3 text-slate-700">
+          <p>
+            For HR and payroll, the working-day count drives pro-rata pay for
+            anyone starting or leaving part-way through {monthName(m)}, and the
+            number of Mondays affects weekly-paid staff and any cut-off tied to
+            the start of the week. For project and finance teams, it sets the
+            realistic capacity for the month before leave is even taken into
+            account.
           </p>
           <p>
-            Bank holidays vary by region — Scotland and Northern Ireland have
-            extra holidays that England &amp; Wales does not, and the Summer
-            bank holiday falls on a different Monday in Scotland.
+            Working days are counted Monday to Friday, excluding the bank
+            holidays shown above for the region you choose. Scotland and Northern
+            Ireland carry extra holidays — Scotland&rsquo;s 2nd January, St
+            Andrew&rsquo;s Day, and an early-August Summer holiday; Northern
+            Ireland&rsquo;s St Patrick&rsquo;s Day and Battle of the Boyne — so a
+            UK-wide team can have three different figures for the same month.
+            Use the calculator below to count forwards or backwards from any date
+            in {monthName(m)} {y}.
           </p>
         </div>
       </section>
@@ -134,6 +233,35 @@ export default async function MonthPage({ params }: Props) {
         <div className="mt-3">
           <AddSubtractCalculator />
         </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 pb-2 sm:px-6">
+        <FAQ
+          items={[
+            {
+              q: `How many working days are in ${monthName(m)} ${y}?`,
+              a: `${monthName(m)} ${y} has ${ewWd} working days in England & Wales — every weekday (Monday to Friday) in the month, minus any bank holidays. Scotland has ${insights.regionTotals[1].workingDays} and Northern Ireland ${insights.regionTotals[2].workingDays}, because they observe a different set of bank holidays.`,
+            },
+            {
+              q: `How many weekdays and weekend days are in ${monthName(m)} ${y}?`,
+              a: `There are ${insights.totalDays} days in total, of which ${insights.weekendDays} fall at the weekend. The month starts on a ${insights.firstWeekday} and ends on a ${insights.lastWeekday}.`,
+            },
+            {
+              q: `Does ${monthName(m)} have any bank holidays in ${y}?`,
+              a:
+                insights.holidays.length > 0
+                  ? `Yes — ${insights.holidays
+                      .map((h) => `${h.title} (${h.dayName} ${h.dateLabel})`)
+                      .join(", ")} in England & Wales. These are excluded from the working-day count.`
+                  : `No. There are no bank holidays in ${monthName(m)} ${y} in England & Wales, so the working days are simply every weekday in the month.`,
+            },
+            {
+              q: `How do I count working days from a date in ${monthName(m)} ${y}?`,
+              a: `Use the calculator on this page: enter your start date, type the number of working days to add or subtract, and choose your region. It skips weekends and the correct regional bank holidays automatically.`,
+            },
+          ]}
+          heading={`${monthName(m)} ${y} — working days FAQ`}
+        />
       </section>
 
       <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
